@@ -26,7 +26,7 @@ export default function Dashboard() {
 
       <Button
         title="View My Trucks"
-        onPress={() => router.push("/owner/truck")}
+        onPress={() => router.push(`/owner/truck/${truckId}`)}
       />
 
       <Button

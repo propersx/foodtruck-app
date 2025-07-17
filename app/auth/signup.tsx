@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Button, Pressable, Text, TextInput, View } from "react-native";
-import { supabase } from "../../lib/supabase";
+import { supabase } from "@/lib/supabase";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
@@ -10,24 +10,33 @@ export default function Signup() {
   const router = useRouter();
 
   const handleSignup = async () => {
-    // 1️⃣  create the auth user
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
+
     if (error) {
       Alert.alert("Signup error", error.message);
       return;
     }
 
-    // 2️⃣  upsert the profile with role
+    if (!data.user) {
+      Alert.alert("Error", "No user returned from signup.");
+      return;
+    }
+
     const { error: profileErr } = await supabase
       .from("profiles")
-      .upsert({ id: data.user!.id, role });
+      .upsert({
+        id: data.user.id,
+        role,
+      });
 
     if (profileErr) {
       Alert.alert("Profile error", profileErr.message);
       return;
     }
 
-    // 3️⃣  send user to their dashboard
     router.replace((role === "host" ? "/owner/dashboard" : "/dashboard") as any);
   };
 
@@ -35,7 +44,6 @@ export default function Signup() {
     <View style={{ flex: 1, justifyContent: "center", padding: 20 }}>
       <Text style={{ fontSize: 24, marginBottom: 20 }}>Sign Up</Text>
 
-      {/* Role picker */}
       <View style={{ flexDirection: "row", gap: 12, marginBottom: 16 }}>
         {(["customer", "host"] as const).map((r) => (
           <Pressable

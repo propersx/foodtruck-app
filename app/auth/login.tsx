@@ -39,7 +39,7 @@ export default function Login() {
     if (profile?.role === "host") {
       router.replace("/owner/dashboard");
     } else {
-      router.replace("/dashboard");
+      router.replace("/customer/dashboard" as any);
     }
   };
 
